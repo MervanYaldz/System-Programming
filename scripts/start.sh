@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# start.sh - creates network + volume, starts PostgreSQL and waits for it.
-# TODO: build and run the C++ app container.
+# start.sh - creates network + volume, starts PostgreSQL, waits for it,
+# builds the C++ image and runs the app container on the same network.
 # Safe to run more than once (idempotent).
 
 set -euo pipefail
@@ -70,5 +70,25 @@ for ((i = 1; i <= MAX_TRIES; i++)); do
     sleep 2
 done
 
+# 5) Build the C++ application image
+log "Building image '$APP_IMAGE:$IMAGE_TAG'"
+docker build -t "$APP_IMAGE:$IMAGE_TAG" -t "$APP_IMAGE:latest" "$PROJECT_DIR"
+
+# 6) Run the app container (remove old one first so the script can run twice)
+if container_exists "$APP_CONTAINER"; then
+    log "Removing old app container '$APP_CONTAINER'"
+    docker rm -f "$APP_CONTAINER" >/dev/null
+fi
+
+log "Running app container '$APP_CONTAINER' (connection test)"
+docker run --name "$APP_CONTAINER" \
+    --network "$NETWORK_NAME" \
+    -e DB_HOST="$DB_CONTAINER" \
+    -e DB_PORT=5432 \
+    -e DB_NAME="$DB_NAME" \
+    -e DB_USER="$DB_USER" \
+    -e DB_PASSWORD="$DB_PASSWORD" \
+    "$APP_IMAGE:$IMAGE_TAG" ping
+
 STARTED_OK=true
-log "PostgreSQL is up. (App container will be added next.)"
+log "Everything is up. Check with ./scripts/status.sh"
