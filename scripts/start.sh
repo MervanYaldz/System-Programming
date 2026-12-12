@@ -36,7 +36,39 @@ else
     docker volume create "$VOLUME_NAME" >/dev/null
 fi
 
-# TODO: start PostgreSQL container
+# 3) PostgreSQL container
+if container_running "$DB_CONTAINER"; then
+    log "PostgreSQL container '$DB_CONTAINER' is already running"
+elif container_exists "$DB_CONTAINER"; then
+    log "Starting existing PostgreSQL container '$DB_CONTAINER'"
+    docker start "$DB_CONTAINER" >/dev/null
+else
+    log "Running new PostgreSQL container '$DB_CONTAINER'"
+    # No -p flag: the database is only reachable inside the private network
+    docker run -d \
+        --name "$DB_CONTAINER" \
+        --network "$NETWORK_NAME" \
+        -e POSTGRES_DB="$DB_NAME" \
+        -e POSTGRES_USER="$DB_USER" \
+        -e POSTGRES_PASSWORD="$DB_PASSWORD" \
+        -v "$VOLUME_NAME":/var/lib/postgresql/data \
+        postgres:latest >/dev/null
+fi
+
+# 4) Wait until PostgreSQL is ready (pg_isready)
+log "Waiting for PostgreSQL to be ready..."
+MAX_TRIES=30
+for ((i = 1; i <= MAX_TRIES; i++)); do
+    if docker exec "$DB_CONTAINER" pg_isready -U "$DB_USER" -d "$DB_NAME" >/dev/null 2>&1; then
+        log "PostgreSQL is ready (try $i)"
+        break
+    fi
+    if (( i == MAX_TRIES )); then
+        err "PostgreSQL did not become ready after $MAX_TRIES tries"
+        exit 1
+    fi
+    sleep 2
+done
 
 STARTED_OK=true
-log "Network and volume are ready."
+log "PostgreSQL is up. (App container will be added next.)"
