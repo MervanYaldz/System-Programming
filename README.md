@@ -4,7 +4,8 @@ System Programming term project. A C++ command-line Student Information System
 that runs in Docker containers and stores data in PostgreSQL.
 Containers are managed with **Bash scripts** (no Docker Compose).
 
-> **Status:** Week 1 – planning and repository setup.
+> **Status:** Week 2 – Docker containers and Bash orchestration are working.
+> The CRUD commands will be added in Week 3.
 
 ## Architecture
 
@@ -75,12 +76,16 @@ All scripts use `set -euo pipefail`, `trap`, and are checked with `shellcheck`.
 
 ## Docker Hub
 
-The image link will be added after the first push (Week 2).
+Image: **https://hub.docker.com/r/<your-school-username>/sis-project-app**
+
+```bash
+docker pull <your-school-username>/sis-project-app:latest
+```
 
 ## Roadmap
 
 - [x] Week 1 – Repository, branches, project board, skeleton scripts
-- [ ] Week 2 – Dockerfile, PostgreSQL container, network, volume, start/stop/status, first push
+- [x] Week 2 – Dockerfile, PostgreSQL container, network, volume, start/stop/status, first push
 - [ ] Week 3 – CRUD with libpqxx, transactions, logging, tests, CI, final docs
 
 ## License
