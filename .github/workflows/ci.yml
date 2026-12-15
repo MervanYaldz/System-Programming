@@ -1,0 +1,90 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
+
+jobs:
+  # Bash scripts must be shellcheck clean and there must be no docker-compose file
+  scripts:
+    name: Shellcheck and rules
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Shellcheck
+        run: shellcheck scripts/*.sh sis
+
+      - name: No docker-compose file
+        run: |
+          if ls docker-compose.y*ml compose.y*ml 2>/dev/null; then
+            echo "docker-compose is not allowed in this project"
+            exit 1
+          fi
+
+  # Build the C++ app and run unit + integration tests against PostgreSQL
+  build-and-test:
+    name: Build and test
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:latest
+        env:
+          POSTGRES_DB: sisdb_test
+          POSTGRES_USER: sisuser
+          POSTGRES_PASSWORD: ci_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U sisuser -d sisdb_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DB_HOST: localhost
+      DB_PORT: 5432
+      DB_USER: sisuser
+      DB_PASSWORD: ci_password
+      TEST_DB_NAME: sisdb_test
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+              build-essential cmake pkg-config libpqxx-dev libgtest-dev
+
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DSIS_BUILD_TESTS=ON
+
+      - name: Build
+        run: cmake --build build -j"$(nproc)"
+
+      # --no-tests=error: fail if the tests were not built (e.g. GoogleTest missing)
+      - name: Run tests
+        run: ctest --test-dir build --output-on-failure --no-tests=error
+
+      - name: Fail if any test was skipped
+        run: |
+          if ctest --test-dir build --output-on-failure | grep -q "Skipped"; then
+            echo "Some tests were skipped (is PostgreSQL reachable?)"
+            exit 1
+          fi
+
+  # The application image must build from our Dockerfile
+  docker-image:
+    name: Docker image
+    runs-on: ubuntu-24.04
+    needs: [scripts, build-and-test]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build image
+        run: docker build -t sis-project-app:ci .
+
+      - name: Smoke test
+        run: docker run --rm sis-project-app:ci version
