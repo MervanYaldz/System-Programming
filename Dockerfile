@@ -22,9 +22,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 # Do not run as root
-RUN useradd --create-home sisapp
+# The logs folder is created here so a named volume mounted on it
+# gets the right owner (sisapp) and the app can write sis.log
+RUN useradd --create-home sisapp \
+    && mkdir -p /home/sisapp/logs \
+    && chown sisapp:sisapp /home/sisapp/logs
 USER sisapp
 WORKDIR /home/sisapp
+ENV LOG_FILE=/home/sisapp/logs/sis.log
 
 COPY --from=build /app/build/sis /usr/local/bin/sis
 
