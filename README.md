@@ -70,7 +70,7 @@ docker run --rm --network sis-network -e DB_HOST=sis-db --env-file .env \
 | `stop.sh` | Removes containers and network. Keeps the volume. |
 | `status.sh` | Shows containers, network, volume, DB readiness and image. |
 | `push.sh` | Pushes the image to Docker Hub (`v0.2` and `latest`). |
-| `reset.sh` | *(Week 3)* Removes everything including the volume. |
+| `reset.sh` | Removes containers, network and both volumes (all data!). Asks first in a terminal; `-y` skips the question, `--images` also removes the local image. |
 
 All scripts use `set -euo pipefail`, `trap`, and are checked with `shellcheck`.
 
