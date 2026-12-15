@@ -28,13 +28,15 @@ else
     docker network create --driver bridge "$NETWORK_NAME" >/dev/null
 fi
 
-# 2) Volume
-if volume_exists "$VOLUME_NAME"; then
-    log "Volume '$VOLUME_NAME' already exists"
-else
-    log "Creating volume '$VOLUME_NAME'"
-    docker volume create "$VOLUME_NAME" >/dev/null
-fi
+# 2) Volumes (database data + application logs)
+for v in "$VOLUME_NAME" "$LOG_VOLUME_NAME"; do
+    if volume_exists "$v"; then
+        log "Volume '$v' already exists"
+    else
+        log "Creating volume '$v'"
+        docker volume create "$v" >/dev/null
+    fi
+done
 
 # 3) PostgreSQL container
 if container_running "$DB_CONTAINER"; then
@@ -51,7 +53,7 @@ else
         -e POSTGRES_DB="$DB_NAME" \
         -e POSTGRES_USER="$DB_USER" \
         -e POSTGRES_PASSWORD="$DB_PASSWORD" \
-        -v "$VOLUME_NAME":/var/lib/postgresql/data \
+        -v "$VOLUME_NAME":/var/lib/postgresql \
         postgres:latest >/dev/null
 fi
 
@@ -59,7 +61,9 @@ fi
 log "Waiting for PostgreSQL to be ready..."
 MAX_TRIES=30
 for ((i = 1; i <= MAX_TRIES; i++)); do
-    if docker exec "$DB_CONTAINER" pg_isready -U "$DB_USER" -d "$DB_NAME" >/dev/null 2>&1; then
+    # -h 127.0.0.1 checks over TCP. Without it pg_isready uses the unix socket and can say
+    # "ready" while the temporary init server is running (first start), before the real one is up.
+    if docker exec "$DB_CONTAINER" pg_isready -h 127.0.0.1 -U "$DB_USER" -d "$DB_NAME" >/dev/null 2>&1; then
         log "PostgreSQL is ready (try $i)"
         break
     fi
@@ -88,7 +92,8 @@ docker run --name "$APP_CONTAINER" \
     -e DB_NAME="$DB_NAME" \
     -e DB_USER="$DB_USER" \
     -e DB_PASSWORD="$DB_PASSWORD" \
+    -v "$LOG_VOLUME_NAME":/home/sisapp/logs \
     "$APP_IMAGE:$IMAGE_TAG" ping
 
 STARTED_OK=true
-log "Everything is up. Check with ./scripts/status.sh"
+log "Everything is up. Try: ./sis list   (status: ./scripts/status.sh)"

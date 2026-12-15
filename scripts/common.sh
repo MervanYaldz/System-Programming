@@ -28,6 +28,7 @@ load_env() {
     : "${DB_PORT:=5432}"
     : "${NETWORK_NAME:=sis-network}"
     : "${VOLUME_NAME:=sis-pgdata}"
+    : "${LOG_VOLUME_NAME:=sis-logs}"
     : "${DB_CONTAINER:=sis-db}"
     : "${APP_CONTAINER:=sis-app}"
     : "${DOCKERHUB_USER:=your-school-username}"
