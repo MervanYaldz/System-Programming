@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# sis - runs one command of the C++ app inside a new container.
+# Example:
+#   ./sis add --id 1001 --name Ali --surname Yilmaz --dept CSE --email ali@school.edu
+#   ./sis list
+# The container is removed after the command finishes (--rm).
+# Run ./scripts/start.sh first.
+
+set -euo pipefail
+
+# shellcheck source=scripts/common.sh
+source "$(dirname "$0")/scripts/common.sh"
+
+load_env
+check_docker
+
+if ! container_running "$DB_CONTAINER"; then
+    err "database container '$DB_CONTAINER' is not running. Run ./scripts/start.sh first."
+    exit 1
+fi
+
+if ! docker image inspect "$APP_IMAGE:$IMAGE_TAG" >/dev/null 2>&1; then
+    err "image '$APP_IMAGE:$IMAGE_TAG' not found. Run ./scripts/start.sh first."
+    exit 1
+fi
+
+# exec: the exit code of the app becomes the exit code of this script
+exec docker run --rm \
+    --network "$NETWORK_NAME" \
+    -e DB_HOST="$DB_CONTAINER" \
+    -e DB_PORT=5432 \
+    -e DB_NAME="$DB_NAME" \
+    -e DB_USER="$DB_USER" \
+    -e DB_PASSWORD="$DB_PASSWORD" \
+    -v "$LOG_VOLUME_NAME":/home/sisapp/logs \
+    "$APP_IMAGE:$IMAGE_TAG" "$@"

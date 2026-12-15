@@ -30,16 +30,18 @@ else
     echo "  $NETWORK_NAME: not created"
 fi
 
-echo "========== Volume =============="
-if volume_exists "$VOLUME_NAME"; then
-    echo "  $VOLUME_NAME: exists"
-else
-    echo "  $VOLUME_NAME: not created"
-fi
+echo "========== Volumes ============="
+for v in "$VOLUME_NAME" "$LOG_VOLUME_NAME"; do
+    if volume_exists "$v"; then
+        echo "  $v: exists"
+    else
+        echo "  $v: not created"
+    fi
+done
 
 echo "========== Database ============"
 if container_running "$DB_CONTAINER" && \
-   docker exec "$DB_CONTAINER" pg_isready -U "$DB_USER" -d "$DB_NAME" >/dev/null 2>&1; then
+   docker exec "$DB_CONTAINER" pg_isready -h 127.0.0.1 -U "$DB_USER" -d "$DB_NAME" >/dev/null 2>&1; then
     echo "  PostgreSQL: ready"
 else
     echo "  PostgreSQL: not ready"
