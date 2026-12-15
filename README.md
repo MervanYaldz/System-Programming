@@ -74,6 +74,26 @@ docker run --rm --network sis-network -e DB_HOST=sis-db --env-file .env \
 
 All scripts use `set -euo pipefail`, `trap`, and are checked with `shellcheck`.
 
+## Tests
+
+Tests use **GoogleTest** and **CTest** (`sudo apt install libgtest-dev libpqxx-dev cmake`).
+
+| File | Type | What it checks |
+|------|------|----------------|
+| `tests/test_validation.cpp` | unit | option parsing, id, name, department, email validation |
+| `tests/test_db_config.cpp` | unit | connection string from `DB_*` environment variables |
+| `tests/test_repository.cpp` | integration | add, list, update, delete on a real PostgreSQL, duplicate id/email, rollback |
+| `CMakeLists.txt` (`cli_*`) | CLI | `sis version`, unknown command exit code |
+
+```bash
+cmake -S . -B build && cmake --build build
+ctest --test-dir build --output-on-failure          # integration tests are skipped
+
+# With a test database (its "students" table is emptied by the tests!):
+TEST_DB_NAME=sisdb_test DB_HOST=localhost DB_USER=sisuser DB_PASSWORD=secret \
+    ctest --test-dir build --output-on-failure
+```
+
 ## Docker Hub
 
 Image: **https://hub.docker.com/r/<your-school-username>/sis-project-app**
