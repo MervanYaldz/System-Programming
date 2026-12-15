@@ -1,5 +1,7 @@
 # Student Information System (SIS) with Docker
 
+[![CI](https://github.com/MervanYaldz/System-Programming/actions/workflows/ci.yml/badge.svg)](https://github.com/MervanYaldz/System-Programming/actions/workflows/ci.yml)
+
 System Programming term project. A C++ command-line Student Information System
 that runs in Docker containers and stores data in PostgreSQL.
 Containers are managed with **Bash scripts** (no Docker Compose).
