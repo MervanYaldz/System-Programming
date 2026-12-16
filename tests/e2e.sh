@@ -28,7 +28,16 @@ cleanup() {
 trap cleanup EXIT
 
 pass() { echo "  PASS  $*"; PASSED=$((PASSED + 1)); }
-fail() { echo "  FAIL  $*"; FAILED=$((FAILED + 1)); }
+fail() {
+    echo "  FAIL  $*"
+    FAILED=$((FAILED + 1))
+    # On GitHub Actions also write an annotation (visible on the PR without opening the log)
+    if [[ -n "${GITHUB_ACTIONS:-}" ]]; then
+        local detail
+        detail="$(tail -n 8 <<<"$OUT" | sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g')"
+        echo "::error title=e2e: $*::${detail:-no output}"
+    fi
+}
 
 # run_ok "description" command...   -> command must exit 0
 run_ok() {
