@@ -31,7 +31,9 @@ jobs:
     runs-on: ubuntu-24.04
     services:
       postgres:
-        image: postgres:latest
+        # Same official image, from the AWS ECR Public mirror of Docker Official Images.
+        # Anonymous pulls from Docker Hub on the runners failed ("unauthorized").
+        image: public.ecr.aws/docker/library/postgres:latest
         env:
           POSTGRES_DB: sisdb_test
           POSTGRES_USER: sisuser
@@ -82,6 +84,12 @@ jobs:
     needs: [scripts, build-and-test]
     steps:
       - uses: actions/checkout@v5
+
+      # Pull the base image from the mirror and tag it, so docker build does not need Docker Hub
+      - name: Pull base image
+        run: |
+          docker pull public.ecr.aws/docker/library/ubuntu:24.04
+          docker tag public.ecr.aws/docker/library/ubuntu:24.04 ubuntu:24.04
 
       - name: Build image
         run: docker build -t sis-project-app:ci .
