@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@v5
 
       - name: Shellcheck
-        run: shellcheck scripts/*.sh sis
+        run: shellcheck scripts/*.sh sis tests/e2e.sh
 
       - name: No docker-compose file
         run: |
@@ -96,3 +96,23 @@ jobs:
 
       - name: Smoke test
         run: docker run --rm sis-project-app:ci version
+
+  # End-to-end: the real Bash orchestration with real containers
+  # (start.sh twice, CRUD with ./sis, stop/start persistence, status.sh, reset.sh)
+  e2e:
+    name: End-to-end (scripts + containers)
+    runs-on: ubuntu-24.04
+    needs: [docker-image]
+    steps:
+      - uses: actions/checkout@v5
+
+      # Same official images from the ECR Public mirror, tagged with the names the scripts use
+      - name: Pull base images
+        run: |
+          for img in postgres:latest ubuntu:24.04; do
+            docker pull "public.ecr.aws/docker/library/$img"
+            docker tag "public.ecr.aws/docker/library/$img" "$img"
+          done
+
+      - name: Run end-to-end test
+        run: ./tests/e2e.sh
