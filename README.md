@@ -110,6 +110,7 @@ Tests use **GoogleTest** and **CTest** (`sudo apt install libgtest-dev libpqxx-d
 | `tests/test_db_config.cpp` | unit | connection string from `DB_*` environment variables |
 | `tests/test_repository.cpp` | integration | add, list, update, delete on a real PostgreSQL, duplicate id/email, rollback |
 | `CMakeLists.txt` (`cli_*`) | CLI | `sis version`, unknown command exit code |
+| `tests/e2e.sh` | end-to-end | `start.sh` twice, full CRUD with `./sis`, errors/rollback, data kept after `stop.sh` + `start.sh`, `status.sh`, `reset.sh` |
 
 ```bash
 cmake -S . -B build && cmake --build build
@@ -118,7 +119,19 @@ ctest --test-dir build --output-on-failure          # integration tests are skip
 # With a test database (its "students" table is emptied by the tests!):
 TEST_DB_NAME=sisdb_test DB_HOST=localhost DB_USER=sisuser DB_PASSWORD=secret \
     ctest --test-dir build --output-on-failure
+
+# End-to-end with real containers (deletes local SIS data: it runs reset.sh)
+./tests/e2e.sh
 ```
+
+CI (`.github/workflows/ci.yml`) runs four jobs on every PR: shellcheck + no-compose rule,
+build + all tests against PostgreSQL, Docker image build + smoke test, and `tests/e2e.sh`.
+
+## Presentation
+
+- Slides: [`docs/presentation/SIS_Presentation.pptx`](docs/presentation/SIS_Presentation.pptx) (PDF: [`SIS_Presentation.pdf`](docs/presentation/SIS_Presentation.pdf))
+- Demo script: [`docs/presentation/DEMO_SCRIPT.md`](docs/presentation/DEMO_SCRIPT.md)
+- Q&A preparation: [`docs/presentation/QA.md`](docs/presentation/QA.md)
 
 ## Docker Hub
 
