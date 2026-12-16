@@ -17,6 +17,8 @@
 - GitHub Actions CI (#25, PR #27): shellcheck + no-compose rule, build + all tests against a
   PostgreSQL service container, Docker image build + smoke test
 - Final INSTALL.md and MANUAL.md, README updated, version 1.0.0, demo script and Q&A notes
+- End-to-end test `tests/e2e.sh` and a fourth CI job that runs it with real containers
+- Presentation slides (`docs/presentation/SIS_Presentation.pptx` + PDF)
 - Release `v1.0`
 
 ## Decisions
@@ -34,4 +36,3 @@
 
 ## Still to do
 - Push the final `v1.0` image to Docker Hub and put the real link in README (#8)
-- Presentation slides
