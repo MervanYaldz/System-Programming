@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # push.sh - pushes the application image to Docker Hub.
-# Week 2: initial version (pushes IMAGE_TAG and latest).
+# Pushes IMAGE_TAG (v1.0) and latest.
 # Before running: docker login  (with your school-email Docker Hub account)
 
 set -euo pipefail

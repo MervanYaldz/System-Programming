@@ -11,7 +11,7 @@
 #include "student_repository.h"
 #include "validation.h"
 
-static const std::string APP_VERSION = "0.3.0";
+static const std::string APP_VERSION = "1.0.0";
 
 // Exit codes
 static const int EXIT_OK = 0;
