@@ -54,7 +54,7 @@ nano .env
 | `LOG_VOLUME_NAME` | `sis-logs` | named volume for the application log |
 | `DB_CONTAINER` | `sis-db` | name of the PostgreSQL container |
 | `APP_CONTAINER` | `sis-app` | name of the application container |
-| `DOCKERHUB_USER` | `your-school-username` | your Docker Hub user name |
+| `DOCKERHUB_USER` | `mervanyaldz` | your Docker Hub user name |
 | `IMAGE_NAME` | `sis-project-app` | application image name |
 | `IMAGE_TAG` | `v1.0` | application image tag |
 
@@ -107,7 +107,7 @@ See [MANUAL.md](MANUAL.md) for all commands.
 The image is public on Docker Hub, so you can run it without building:
 
 ```bash
-docker pull <your-school-username>/sis-project-app:v1.0
+docker pull mervanyaldz/sis-project-app:v1.0
 ```
 
 `./sis` uses the image named in `.env` (`DOCKERHUB_USER/IMAGE_NAME:IMAGE_TAG`).
