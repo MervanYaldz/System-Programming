@@ -1,10 +1,10 @@
 # Docker Hub
 
-Image name: `<school-username>/sis-project-app`, tags `v1.0` and `latest`.
+Image name: [`mervanyaldz/sis-project-app`](https://hub.docker.com/r/mervanyaldz/sis-project-app), tags `v1.0` and `latest`.
 
 ```bash
 docker login                 # school-email Docker Hub account
-# in .env: DOCKERHUB_USER=<school-username>, IMAGE_TAG=v1.0
+# in .env: DOCKERHUB_USER=mervanyaldz, IMAGE_TAG=v1.0
 ./scripts/start.sh           # builds the image
 ./scripts/push.sh            # pushes v1.0 and latest
 ```

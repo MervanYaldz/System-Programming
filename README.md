@@ -135,12 +135,12 @@ build + all tests against PostgreSQL, Docker image build + smoke test, and `test
 
 ## Docker Hub
 
-Image: **https://hub.docker.com/r/<your-school-username>/sis-project-app**
+Image: **[mervanyaldz/sis-project-app](https://hub.docker.com/r/mervanyaldz/sis-project-app)** (public)
 
 Tags: `v1.0`, `latest`
 
 ```bash
-docker pull <your-school-username>/sis-project-app:v1.0
+docker pull mervanyaldz/sis-project-app:v1.0
 ```
 
 ## Roadmap
