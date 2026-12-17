@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@v5
 
       - name: Shellcheck
-        run: shellcheck scripts/*.sh sis
+        run: shellcheck scripts/*.sh sis tests/e2e.sh
 
       - name: No docker-compose file
         run: |
@@ -31,7 +31,9 @@ jobs:
     runs-on: ubuntu-24.04
     services:
       postgres:
-        image: postgres:latest
+        # Same official image, from the AWS ECR Public mirror of Docker Official Images.
+        # Anonymous pulls from Docker Hub on the runners failed ("unauthorized").
+        image: public.ecr.aws/docker/library/postgres:latest
         env:
           POSTGRES_DB: sisdb_test
           POSTGRES_USER: sisuser
@@ -83,8 +85,34 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      # Pull the base image from the mirror and tag it, so docker build does not need Docker Hub
+      - name: Pull base image
+        run: |
+          docker pull public.ecr.aws/docker/library/ubuntu:24.04
+          docker tag public.ecr.aws/docker/library/ubuntu:24.04 ubuntu:24.04
+
       - name: Build image
         run: docker build -t sis-project-app:ci .
 
       - name: Smoke test
         run: docker run --rm sis-project-app:ci version
+
+  # End-to-end: the real Bash orchestration with real containers
+  # (start.sh twice, CRUD with ./sis, stop/start persistence, status.sh, reset.sh)
+  e2e:
+    name: End-to-end (scripts + containers)
+    runs-on: ubuntu-24.04
+    needs: [docker-image]
+    steps:
+      - uses: actions/checkout@v5
+
+      # Same official images from the ECR Public mirror, tagged with the names the scripts use
+      - name: Pull base images
+        run: |
+          for img in postgres:latest ubuntu:24.04; do
+            docker pull "public.ecr.aws/docker/library/$img"
+            docker tag "public.ecr.aws/docker/library/$img" "$img"
+          done
+
+      - name: Run end-to-end test
+        run: ./tests/e2e.sh
