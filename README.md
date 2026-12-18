@@ -6,7 +6,7 @@ System Programming term project. A C++ command-line Student Information System
 that runs in Docker containers and stores data in PostgreSQL.
 Containers are managed with **Bash scripts** (no Docker Compose).
 
-> **Status:** v1.0 – complete. CRUD commands with transactions, Bash orchestration,
+> **Status:** [v1.0](https://github.com/MervanYaldz/System-Programming/releases/tag/v1.0) – complete. CRUD commands with transactions, Bash orchestration,
 > tests, CI and Docker Hub image are done.
 
 | Document | Content |
